@@ -1074,7 +1074,8 @@
     bottom: 18px;
   }
 
-  .hero-hint {
+  .hero-hint,
+  .string-svg {
     display: none;
   }
 
