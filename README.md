@@ -5,6 +5,8 @@ yellow. The project keeps the original lab's component-and-props architecture
 while replacing the default styling with a dark, motion-led design inspired by
 the **TemplateMo Kinetic** template.
 
+**Live site:** [asmanmustafa.github.io/bloggie](https://asmanmustafa.github.io/bloggie/)
+
 <p>
   <img src="docs/preview-desktop.png" alt="Desktop home page with the oversized The Daily Notebook hero" width="70%" />
   <img src="docs/preview-mobile.png" alt="Mobile home page" width="26%" />
@@ -360,19 +362,19 @@ Pages, GitHub Pages, an S3 bucket, and so on).
 
 ### GitHub Pages
 
-The repository is [asmanmustafa/bloggie](https://github.com/asmanmustafa/bloggie).
-For a project page served from `/bloggie/`, set the base path in
-`vite.config.js`:
+The repository is [asmanmustafa/bloggie](https://github.com/asmanmustafa/bloggie)
+and the site is published at **https://asmanmustafa.github.io/bloggie/**.
 
-```js
-export default defineConfig({
-  base: "/bloggie/",
-  // ...
-});
-```
+Deployment is automated by `.github/workflows/deploy.yml`:
 
-Then build and publish `dist/`. The image helper in `src/blog.js` uses
-`import.meta.env.BASE_URL`, so local images follow the configured base path.
+1. Push to `main` (or run the workflow manually).
+2. The workflow installs dependencies, builds with `VITE_BASE=/bloggie/`, and
+   uploads `dist/` as a Pages artifact.
+3. GitHub Pages serves the artifact at the URL above.
+
+`vite.config.js` reads the base path from `VITE_BASE` and falls back to `/` for
+local development. The image helper in `src/blog.js` uses
+`import.meta.env.BASE_URL`, so local images follow the same base path.
 
 ## Credits
 
