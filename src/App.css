@@ -1005,6 +1005,55 @@
 }
 
 /* =========================================================
+   FATAL ERROR FALLBACK
+   ========================================================= */
+.fatal {
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+  gap: 16px;
+  padding: 48px var(--page-gutter);
+  text-align: center;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.fatal h1 {
+  max-width: 18ch;
+  margin: 0 auto;
+  font-size: clamp(2rem, 6vw, 4.5rem);
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+.fatal p:not(.mono-label) {
+  max-width: 52ch;
+  margin: 0 auto;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.fatal button {
+  justify-self: center;
+  padding: 12px 22px;
+  border: 1px solid var(--acid);
+  background: var(--acid);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.fatal button:hover {
+  background: transparent;
+  color: var(--acid);
+}
+
+/* =========================================================
    RESPONSIVE
    ========================================================= */
 @media (max-width: 1080px) {

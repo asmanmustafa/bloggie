@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
 import App from "./App";
 import blog from "./blog";
@@ -7,6 +7,7 @@ import Header from "./components/Header";
 import About from "./components/About";
 import ArticleList from "./components/ArticleList";
 import Article from "./components/Article";
+import ErrorBoundary from "./components/ErrorBoundary";
 
 afterEach(() => cleanup());
 
@@ -42,5 +43,25 @@ describe("Blog components", () => {
     expect(screen.getByText(blog.title)).toBeTruthy();
     expect(screen.getByText(`About ${blog.author}`)).toBeTruthy();
     expect(screen.getAllByRole("article")).toHaveLength(blog.articles.length);
+  });
+
+  it("shows a visible fallback when a component throws", () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    function Broken() {
+      throw new Error("boom");
+    }
+
+    render(
+      <ErrorBoundary>
+        <Broken />
+      </ErrorBoundary>
+    );
+
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expect(screen.getByText("This page could not be rendered.")).toBeTruthy();
+    expect(screen.getByText("Reload the notebook")).toBeTruthy();
+
+    consoleError.mockRestore();
   });
 });

@@ -66,6 +66,11 @@ Adapted for this project:
   styles, keyboard card activation, labeled form controls, and status messages.
 - **Self-contained assets** — local portrait and dispatch covers, custom
   favicon, and no external image dependency at runtime.
+- **Prerendered first paint** — `npm run build` renders the page to static HTML
+  and the client hydrates it, so the notebook is readable before JavaScript
+  finishes loading.
+- **Visible failure states** — a boot fallback in `index.html` and an error
+  boundary mean a blocked script or render error can never leave a blank page.
 - **Documented design system** — color tokens and type choices live in CSS and
   are described below.
 
@@ -110,10 +115,11 @@ npm run preview
 | Command | Description |
 | --- | --- |
 | `npm run dev` | Start the Vite development server with HMR |
-| `npm run build` | Create a production build in `dist/` |
+| `npm run build` | Build the client, render the prerendered HTML, and write `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm test` | Run the Vitest suite once |
 | `npm run lint` | Run ESLint over the project |
+| `npm run check` | Lint, test, and build in one pass |
 
 ## Project structure
 
@@ -123,6 +129,8 @@ my-app/
 │   └── workflows/
 │       └── deploy.yml          # GitHub Pages build and deploy
 ├── docs/                       # README preview images
+├── scripts/
+│   └── prerender.mjs           # Injects SSR markup into dist/index.html
 ├── public/
 │   ├── favicon.svg             # Custom acid-on-onyx favicon
 │   └── images/
@@ -135,9 +143,11 @@ my-app/
 │   ├── App.css                 # Component and layout styles
 │   ├── index.css               # Tokens, reset, base styles, utilities
 │   ├── blog.js                 # All blog content and metadata
-│   ├── main.jsx                # React entry point
+│   ├── main.jsx                # Hydrates prerendered HTML or mounts the SPA
+│   ├── entry-server.jsx        # Build-time renderToString entry
 │   ├── App.test.jsx            # Component and app tests
 │   └── components/
+│       ├── ErrorBoundary.jsx   # Visible fallback for render errors
 │       ├── Header.jsx          # Fixed nav + kinetic hero
 │       ├── KineticString.jsx   # Elastic SVG string
 │       ├── About.jsx           # Author profile section
@@ -174,10 +184,30 @@ src/blog.js
 needs. `Header`, `About`, `ArticleList`, and `Footer` remain reusable and can be
 rendered with their own props.
 
+### Rendering and hydration
+
+The app is still a static site, but it no longer ships an empty `#root`:
+
+1. `vite build` creates the normal client bundle and a copy of `index.html`.
+2. `vite build --ssr src/entry-server.jsx` creates a small server-render bundle.
+3. `scripts/prerender.mjs` imports that bundle, calls `renderToString`, and
+   replaces the boot fallback with the real page markup. The root gets
+   `data-prerendered="true"`.
+4. `src/main.jsx` calls `hydrateRoot` when that marker is present, or
+   `createRoot` during local development and for a client-only fallback build.
+
+The first paint therefore contains the hero, about section, dispatch cards, and
+footer even if the JavaScript bundle is slow, blocked, or fails to load.
+`ErrorBoundary` catches render errors and shows a reload panel, and the
+`index.html` boot fallback explains what to do if the app never starts. The
+build script logs `Prerender skipped` and keeps the client-only output if the
+static render cannot be produced, so a render problem cannot break deployment.
+
 ### Components
 
 | Component | Responsibility |
 | --- | --- |
+| `ErrorBoundary` | Catches unexpected render errors and shows a readable reload panel instead of an empty page. |
 | `Header` | Fixed top bar, hero title, tagline, byline, and pointer-reactive background. Toggles the nav to dark text when the contact section reaches the top. |
 | `KineticString` | Draws a responsive SVG string that eases toward the pointer and settles back to the center. |
 | `About` | Renders the portrait, bio, stats, and topic tags. Falls back to a monogram if the portrait fails to load. |
@@ -344,13 +374,17 @@ The suite in `src/App.test.jsx` covers:
 - `Article` props.
 - One article per item in `ArticleList`.
 - The full `App` rendered from `blog.js`.
+- The error boundary fallback.
 
-Build and lint before shipping:
+Build, lint, and test before shipping:
 
 ```bash
-npm run lint
-npm run build
+npm run check
 ```
+
+`npm run build` also verifies the prerender path. A successful build prints a
+`Prerendered … characters into dist/index.html` line, and the generated HTML
+contains `data-prerendered="true"` plus the rendered page markup.
 
 ## Deployment
 
@@ -378,6 +412,30 @@ Deployment is automated by `.github/workflows/deploy.yml`:
 `vite.config.js` reads the base path from `VITE_BASE` and falls back to `/` for
 local development. The image helper in `src/blog.js` uses
 `import.meta.env.BASE_URL`, so local images follow the same base path.
+
+The workflow fails before deploying if linting or tests fail, or if the built
+`dist/index.html` no longer contains the prerendered markup.
+
+### Push over SSH
+
+The local remote points at SSH:
+
+```bash
+git remote set-url origin git@github.com:asmanmustafa/bloggie.git
+```
+
+The `opencode desktop deploy key` is registered on the repository with write
+access. To recreate the setup on another machine:
+
+```bash
+ssh-keygen -t ed25519 -C "your-email@example.com" -f ~/.ssh/id_ed25519
+ssh -T git@github.com
+git push origin main
+```
+
+Add the contents of `~/.ssh/id_ed25519.pub` as a repository **deploy key** with
+write access (Settings → Deploy keys) or as an account SSH key
+(Settings → SSH and GPG keys) before the final push.
 
 ## Credits
 

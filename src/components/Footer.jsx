@@ -75,7 +75,7 @@ function Footer({ blog }) {
       </div>
 
       <div className="contact-foot">
-        <span>
+        <span suppressHydrationWarning>
           © {year} {title} / All rights reserved
         </span>
         <a href={repo} target="_blank" rel="noreferrer">

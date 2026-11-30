@@ -22,9 +22,67 @@
       rel="stylesheet"
     />
     <title>The Daily Notebook — Notes on code, design, and everything in between.</title>
+    <style>
+      /* Inline so a failed stylesheet can never blank the first paint. */
+      .boot-fallback {
+        min-height: 100svh;
+        display: grid;
+        place-content: center;
+        gap: 14px;
+        padding: 32px;
+        margin: 0;
+        text-align: center;
+        background: #08080a;
+        color: #efefef;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+
+      .boot-fallback__eyebrow {
+        margin: 0;
+        color: #d0ff00;
+        font-size: 0.72rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .boot-fallback h1 {
+        margin: 0;
+        font-size: clamp(2rem, 6vw, 4rem);
+        line-height: 0.95;
+      }
+
+      .boot-fallback p {
+        max-width: 46ch;
+        margin: 0 auto;
+        color: rgba(239, 239, 239, 0.65);
+        font-size: 0.85rem;
+        line-height: 1.65;
+      }
+
+      .boot-fallback a {
+        color: #d0ff00;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot-fallback" data-boot-fallback>
+        <p class="boot-fallback__eyebrow">The Daily Notebook</p>
+        <h1>Loading the notebook…</h1>
+        <p>
+          If this message stays on screen, reload the page or enable
+          JavaScript. The source is available on
+          <a href="https://github.com/asmanmustafa/bloggie">GitHub</a>.
+        </p>
+        <noscript>
+          <p>
+            JavaScript is disabled. This interactive notebook needs it to
+            render the dispatches.
+          </p>
+        </noscript>
+      </div>
+      <!--boot-fallback-end-->
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
