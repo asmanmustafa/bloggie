@@ -119,6 +119,9 @@ npm run preview
 
 ```text
 my-app/
+├── .github/
+│   └── workflows/
+│       └── deploy.yml          # GitHub Pages build and deploy
 ├── docs/                       # README preview images
 ├── public/
 │   ├── favicon.svg             # Custom acid-on-onyx favicon
